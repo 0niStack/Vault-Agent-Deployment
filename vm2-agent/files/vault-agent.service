@@ -1,0 +1,20 @@
+[Unit]
+Description=HashiCorp Vault Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=vault-agent
+Group=vault-agent
+RuntimeDirectory=vault-agent
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/vault agent -config=/etc/vault-agent/config.hcl
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+# NoNewPrivileges is NOT set here: the agent uses sudo to restart the app.
+
+[Install]
+WantedBy=multi-user.target

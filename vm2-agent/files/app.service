@@ -1,0 +1,22 @@
+[Unit]
+Description=__APP_NAME__
+Requires=vault-agent.service
+After=vault-agent.service
+
+[Service]
+User=__APP_USER__
+Group=__APP_USER__
+# "-" = do not fail if the file is missing yet. ExecStartPre uses "+" (runs as root) because /run/vault-agent is 0750 vault-agent and the app user cannot read it.
+EnvironmentFile=-/run/vault-agent/app.env
+ExecStartPre=+/bin/sh -c 'until [ -s /run/vault-agent/app.env ]; do sleep 1; done'
+TimeoutStartSec=60
+ExecStart=/usr/local/bin/__APP_NAME__
+Restart=on-failure
+
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

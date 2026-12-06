@@ -1,0 +1,15 @@
+services:
+  vault:
+    image: hashicorp/vault:1.18
+    container_name: vault
+    restart: unless-stopped
+    cap_add: [IPC_LOCK]
+    ports:
+      - "8200:8200"
+    volumes:
+      - ./config:/vault/config:ro
+      - vault-data:/vault/file
+    command: server
+
+volumes:
+  vault-data:
